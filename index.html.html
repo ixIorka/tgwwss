@@ -1,0 +1,881 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Telegram</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent
+        }
+
+        html, body {
+            height: 100%
+        }
+
+        body {
+            margin: 0;
+            overflow: hidden;
+            font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+            background: #0e1621;
+            color: #fff;
+        }
+
+        .screen {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center
+        }
+
+        .hidden {
+            display: none !important
+        }
+
+        /* ================= LOGIN ================= */
+        #login {
+            z-index: 10;
+            background: linear-gradient(160deg,#eef4f8 0%,#dbe7ef 60%,#cfe0ec 100%);
+            flex-direction: column;
+        }
+
+        .card {
+            width: 392px;
+            max-width: 92vw;
+            background: #fff;
+            border-radius: 18px;
+            padding: 38px 32px 26px;
+            text-align: center;
+            box-shadow: 0 18px 60px rgba(16,50,80,.16),0 2px 8px rgba(16,50,80,.06);
+        }
+
+        .logo {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            margin: 0 auto 18px;
+            background: linear-gradient(180deg,#2AABEE,#229ED9);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 24px rgba(42,171,238,.45);
+        }
+
+            .logo svg {
+                margin: -2px 0 0 3px
+            }
+
+        .card h1 {
+            margin: 0 0 8px;
+            font-size: 25px;
+            font-weight: 600;
+            color: #0f1a24;
+            letter-spacing: .2px
+        }
+
+        .sub {
+            margin: 0;
+            font-size: 14px;
+            line-height: 1.45;
+            color: #7d8b98;
+            padding: 0 6px
+        }
+
+        .phone-row {
+            display: flex;
+            gap: 14px;
+            margin: 30px 0 4px;
+            align-items: flex-end
+        }
+
+        .country {
+            width: 86px;
+            flex: 0 0 86px;
+            border: none;
+            border-bottom: 2px solid #dfe6eb;
+            background: transparent;
+            font-size: 15px;
+            padding: 9px 0;
+            outline: none;
+            color: #0f1a24;
+            cursor: pointer;
+            appearance: none;
+            -webkit-appearance: none;
+            font-family: inherit;
+        }
+
+        .phone-input {
+            flex: 1;
+            min-width: 0;
+            border: none;
+            border-bottom: 2px solid #dfe6eb;
+            background: transparent;
+            font-size: 16px;
+            padding: 9px 0;
+            outline: none;
+            color: #0f1a24;
+            transition: border-color .18s;
+            font-family: inherit;
+        }
+
+            .phone-input::placeholder {
+                color: #a9b6c1
+            }
+
+            .phone-input:focus, .country:focus {
+                border-bottom-color: #2AABEE
+            }
+
+        .phone-row.error .phone-input, .phone-row.error .country {
+            border-bottom-color: #e05252
+        }
+
+        .btn {
+            width: 100%;
+            height: 48px;
+            border: none;
+            border-radius: 10px;
+            margin-top: 26px;
+            background: #2AABEE;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            transition: background .15s,transform .06s;
+        }
+
+            .btn:hover {
+                background: #229ED9
+            }
+
+            .btn:active {
+                transform: scale(.99)
+            }
+
+            .btn:disabled {
+                opacity: .7;
+                cursor: default
+            }
+
+        .check {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 18px;
+            font-size: 13.5px;
+            color: #7d8b98;
+            cursor: pointer;
+            user-select: none;
+        }
+
+            .check input {
+                accent-color: #2AABEE;
+                width: 15px;
+                height: 15px;
+                cursor: pointer
+            }
+
+        @keyframes shake {
+            0%,100% {
+                transform: translateX(0)
+            }
+
+            20% {
+                transform: translateX(-7px)
+            }
+
+            40% {
+                transform: translateX(7px)
+            }
+
+            60% {
+                transform: translateX(-4px)
+            }
+
+            80% {
+                transform: translateX(4px)
+            }
+        }
+
+        .shake {
+            animation: shake .35s ease
+        }
+
+        @keyframes flick {
+            0% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: .2
+            }
+
+            100% {
+                opacity: 0
+            }
+        }
+
+        .flicker {
+            animation: flick .13s steps(2) forwards
+        }
+
+        /* ================= BSOD ================= */
+        #bsod {
+            z-index: 55;
+            background: #0078D7;
+            color: #fff;
+            align-items: flex-start;
+            justify-content: center;
+            padding: clamp(20px,6vw,80px);
+            font-family: "Segoe UI",-apple-system,sans-serif;
+        }
+
+        .bsod-wrap {
+            max-width: 920px;
+            width: 100%
+        }
+
+        .bsod-face {
+            font-size: clamp(58px,10vw,120px);
+            line-height: 1;
+            margin-bottom: 18px;
+            font-weight: 300;
+        }
+
+        .bsod-title {
+            font-size: clamp(19px,2.5vw,30px);
+            font-weight: 300;
+            line-height: 1.3;
+            margin-bottom: 14px;
+        }
+
+        .bsod-sub {
+            font-size: clamp(13.5px,1.6vw,18px);
+            opacity: .92;
+            margin-bottom: 24px;
+            line-height: 1.45;
+        }
+
+        .bsod-code {
+            font-family: "Consolas","Lucida Console","Courier New",monospace;
+            font-size: clamp(11px,1.25vw,14px);
+            line-height: 1.5;
+            white-space: pre-wrap;
+            max-height: 38vh;
+            overflow: auto;
+            background: rgba(0,0,0,.14);
+            border-radius: 6px;
+            padding: 10px 14px;
+            margin-bottom: 14px;
+            min-height: 80px;
+            scrollbar-width: thin;
+        }
+
+        .bsod-progress {
+            font-family: "Consolas","Lucida Console",monospace;
+            font-size: 15px;
+            opacity: .95;
+            letter-spacing: .3px;
+        }
+
+        /* ================= iPHONE BOOT ================= */
+        #iphone-boot {
+            z-index: 60;
+            background: #000;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 42px;
+            font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+        }
+
+        .apple-logo {
+            width: clamp(68px,10vw,100px);
+            height: auto;
+            fill: #fff;
+            filter: drop-shadow(0 0 14px rgba(255,255,255,.18));
+            animation: appleIn .7s ease both;
+        }
+
+        @keyframes appleIn {
+            from {
+                opacity: 0;
+                transform: scale(.92)
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1)
+            }
+        }
+
+        .iphone-progress {
+            width: min(190px,54vw);
+            height: 4px;
+            background: #3a3a3c;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .iphone-progress-fill {
+            height: 100%;
+            width: 0;
+            background: #fff;
+            border-radius: 2px;
+            transition: width .12s linear;
+        }
+
+        .iphone-hint {
+            position: absolute;
+            bottom: 10vh;
+            color: #5a5a5e;
+            font-size: 12.5px;
+            letter-spacing: .3px;
+        }
+
+        /* ================= iCLOUD LOCK ================= */
+        #icloud {
+            z-index: 65;
+            background: linear-gradient(160deg,#f5f5f7 0%,#e8e8ed 100%);
+            color: #1d1d1f;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            text-align: center;
+            font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+        }
+
+        .icloud-card {
+            background: #fff;
+            border-radius: 18px;
+            padding: 38px 32px 30px;
+            max-width: 430px;
+            width: 100%;
+            box-shadow: 0 18px 50px rgba(0,0,0,.12),0 2px 8px rgba(0,0,0,.04);
+        }
+
+        .icloud-lock {
+            width: 62px;
+            height: 62px;
+            margin: 0 auto 18px;
+            color: #0071e3;
+            display: block;
+        }
+
+        .icloud-card h2 {
+            margin: 0 0 8px;
+            font-size: 24px;
+            font-weight: 600;
+            letter-spacing: -.2px
+        }
+
+        .icloud-card p {
+            margin: 0 0 22px;
+            font-size: 14.5px;
+            line-height: 1.5;
+            color: #6e6e73;
+            padding: 0 4px
+        }
+
+        .icloud-field {
+            width: 100%;
+            height: 48px;
+            border: 1px solid #d2d2d7;
+            border-radius: 10px;
+            padding: 0 14px;
+            font-size: 16px;
+            outline: none;
+            font-family: inherit;
+            margin-bottom: 12px;
+            transition: border-color .15s;
+            background: #fff;
+            color: #1d1d1f;
+        }
+
+            .icloud-field:focus {
+                border-color: #0071e3
+            }
+
+        .icloud-btn {
+            width: 100%;
+            height: 48px;
+            border: none;
+            border-radius: 10px;
+            background: #0071e3;
+            color: #fff;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            transition: background .15s;
+        }
+
+            .icloud-btn:hover {
+                background: #0062c4
+            }
+
+            .icloud-btn:active {
+                transform: scale(.995)
+            }
+
+        .icloud-error {
+            color: #d70015;
+            font-size: 13.5px;
+            margin: 10px 0 0;
+            min-height: 18px;
+            line-height: 1.4;
+        }
+
+        .icloud-help {
+            display: inline-block;
+            margin-top: 16px;
+            font-size: 13.5px;
+            color: #0071e3;
+            cursor: pointer;
+            text-decoration: none;
+        }
+
+            .icloud-help:hover {
+                text-decoration: underline
+            }
+
+        .icloud-footer {
+            margin-top: 22px;
+            font-size: 12.5px;
+            color: #8e8e93;
+            letter-spacing: .2px;
+        }
+
+        /* ================= FLASH / REVEAL ================= */
+        #flash {
+            position: fixed;
+            inset: 0;
+            background: #fff;
+            z-index: 100;
+            opacity: 0;
+            pointer-events: none
+        }
+
+            #flash.on {
+                animation: flash .18s ease-out
+            }
+
+        @keyframes flash {
+            0% {
+                opacity: 1
+            }
+
+            100% {
+                opacity: 0
+            }
+        }
+
+        #reveal {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            background: rgba(4,8,12,.96);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 18px;
+            text-align: center;
+            padding: 24px;
+            font-family: "Segoe UI",sans-serif;
+        }
+
+            #reveal h2 {
+                margin: 0;
+                font-size: 26px
+            }
+
+            #reveal p {
+                margin: 0;
+                color: #8fa3b3;
+                font-size: 15px;
+                max-width: 440px;
+                line-height: 1.5
+            }
+
+            #reveal button {
+                margin-top: 8px;
+                padding: 12px 26px;
+                border-radius: 10px;
+                border: none;
+                cursor: pointer;
+                background: #2AABEE;
+                color: #fff;
+                font-size: 15px;
+                font-weight: 600;
+                font-family: inherit;
+            }
+    </style>
+</head>
+<body>
+
+    <!-- ==================== ЭКРАН ВХОДА ==================== -->
+    <div id="login" class="screen">
+        <div class="card">
+            <div class="logo">
+                <svg viewBox="0 0 24 24" width="48" height="48" fill="#fff">
+                    <path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z" />
+                </svg>
+            </div>
+            <h1>Telegram</h1>
+            <p class="sub">Войдите в аккаунт по номеру телефона</p>
+
+            <div class="phone-row" id="phoneRow">
+                <select class="country" id="country">
+                    <option value="+7">🇷🇺 +7</option>
+                    <option value="+375">🇧🇾 +375</option>
+                    <option value="+380">🇺🇦 +380</option>
+                    <option value="+1">🇺🇸 +1</option>
+                    <option value="+49">🇩🇪 +49</option>
+                </select>
+                <input class="phone-input" id="phone" type="tel" inputmode="numeric"
+                       placeholder="Номер телефона" autocomplete="off" spellcheck="false">
+            </div>
+
+            <button class="btn" id="next">Далее</button>
+            <label class="check"><input type="checkbox" checked> Запомнить меня</label>
+        </div>
+    </div>
+
+    <!-- ==================== СИНИЙ ЭКРАН СМЕРТИ ==================== -->
+    <div id="bsod" class="screen hidden">
+        <div class="bsod-wrap">
+            <div class="bsod-face">:(</div>
+            <div class="bsod-title">На вашем устройстве возникла проблема, и его необходимо перезагрузить.</div>
+            <div class="bsod-sub">Мы собираем сведения об ошибке, после чего выполним перезагрузку.</div>
+            <div class="bsod-code" id="bsodCode"></div>
+            <div class="bsod-progress" id="bsodProgress">0%</div>
+        </div>
+    </div>
+
+    <!-- ==================== ЗАГРУЗКА iPHONE ==================== -->
+    <div id="iphone-boot" class="screen hidden">
+        <svg class="apple-logo" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z" />
+        </svg>
+        <div class="iphone-progress">
+            <div class="iphone-progress-fill" id="iphoneProgressFill"></div>
+        </div>
+        <div class="iphone-hint">Обновление системы…</div>
+    </div>
+
+    <!-- ==================== iCLOUD: УСТРОЙСТВО НЕДОСТУПНО ==================== -->
+    <div id="icloud" class="screen hidden">
+        <div class="icloud-card">
+            <svg class="icloud-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="10" width="16" height="11" rx="2.5"></rect>
+                <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+                <circle cx="12" cy="15.5" r="1.3" fill="currentColor" stroke="none"></circle>
+                <path d="M12 16.8v1.7"></path>
+            </svg>
+            <h2>Ваше устройство недоступно</h2>
+            <p>Этот компьютер заблокирован. Введите пароль Apple ID, чтобы разблокировать устройство.</p>
+            <form id="icloudForm" novalidate>
+                <input class="icloud-field" id="icloudPass" type="password" placeholder="Пароль iCloud" autocomplete="off" spellcheck="false">
+                <button class="icloud-btn" type="submit">Разблокировать</button>
+                <div class="icloud-error" id="icloudError"></div>
+            </form>
+            <a class="icloud-help" href="#" onclick="return false;">Забыли пароль Apple ID?</a>
+            <div class="icloud-footer">iCloud · Защита устройства</div>
+        </div>
+    </div>
+
+    <div id="flash"></div>
+
+    <!-- ==================== ВЫХОД (Esc) ==================== -->
+    <div id="reveal" class="hidden">
+        <h2>😄 Это была шутка</h2>
+        <p>Никакого вируса нет. Страница — просто HTML-прикол, твой компьютер в порядке.</p>
+        <button id="again">Попробовать снова</button>
+    </div>
+
+    <script>
+(() => {
+  "use strict";
+
+  /* ---------- элементы ---------- */
+  const loginEl        = document.getElementById('login');
+  const phoneEl        = document.getElementById('phone');
+  const countryEl      = document.getElementById('country');
+  const nextBtn        = document.getElementById('next');
+  const phoneRow       = document.getElementById('phoneRow');
+  const bsodEl         = document.getElementById('bsod');
+  const bsodCode       = document.getElementById('bsodCode');
+  const bsodProg       = document.getElementById('bsodProgress');
+  const iphoneEl       = document.getElementById('iphone-boot');
+  const iphoneFill     = document.getElementById('iphoneProgressFill');
+  const icloudEl       = document.getElementById('icloud');
+  const icloudForm     = document.getElementById('icloudForm');
+  const icloudPass     = document.getElementById('icloudPass');
+  const icloudErr      = document.getElementById('icloudError');
+  const flashEl        = document.getElementById('flash');
+  const revealEl       = document.getElementById('reveal');
+
+  let timers = [];
+  let prankActive = false;
+
+  const T = (fn, ms) => timers.push(setTimeout(fn, ms));
+  const clearAll = () => { timers.forEach(clearTimeout); timers = []; };
+
+  /* ---------- звук ---------- */
+  let audioCtx = null;
+  function ac() {
+    if (!audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      audioCtx = new AC();
+    }
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    return audioCtx;
+  }
+
+  function playBeep(freq = 880, dur = 0.14, vol = 0.05) {
+    const c = ac(); if (!c) return;
+    const o = c.createOscillator(); o.type = 'square';
+    o.frequency.value = freq;
+    const g = c.createGain();
+    g.gain.setValueAtTime(vol, c.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0005, c.currentTime + dur);
+    o.connect(g).connect(c.destination);
+    o.start(); o.stop(c.currentTime + dur + 0.01);
+  }
+
+  function playBsodThud() {
+    const c = ac(); if (!c) return;
+    const o = c.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(120, c.currentTime);
+    o.frequency.exponentialRampToValueAtTime(55, c.currentTime + 0.35);
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.10, c.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0006, c.currentTime + 0.38);
+    o.connect(g).connect(c.destination);
+    o.start(); o.stop(c.currentTime + 0.4);
+  }
+
+  /* ---------- запуск пранка ---------- */
+  function startPrank() {
+    const digits = phoneEl.value.replace(/\D/g, '');
+    if (digits.length < 3) {
+      phoneRow.classList.add('shake', 'error');
+      setTimeout(() => phoneRow.classList.remove('shake'), 400);
+      phoneEl.focus();
+      return;
+    }
+    phoneRow.classList.remove('error');
+    nextBtn.disabled = true;
+    prankActive = true;
+
+    loginEl.classList.add('flicker');
+
+    T(() => {
+      loginEl.classList.add('hidden');
+      startBsod();
+      flashEl.classList.add('on');
+      setTimeout(() => flashEl.classList.remove('on'), 200);
+      playBsodThud();
+    }, 130);
+  }
+
+  /* ---------- СИНИЙ ЭКРАН: МНОГО КОДА ---------- */
+  const BSOD_LINES = [
+    '*** STOP: 0x000000EF (0xFFFFF800`1A2B3C4D, 0x00000000`00000000, 0x00000000`00000000)',
+    'KERNEL_SECURITY_CHECK_FAILURE',
+    '',
+    'ntoskrnl.exe+0x1C4A20',
+    'ntoskrnl.exe+0x1C4B11',
+    'ntoskrnl.exe+0x0F2C88',
+    'ntoskrnl.exe+0x0E1A47',
+    'ntoskrnl.exe+0x1A2F3D',
+    'ntoskrnl.exe+0x2B4C11',
+    'ntoskrnl.exe+0x3C5D22',
+    'ntoskrnl.exe+0x4D6E33',
+    'dxgmms2.sys+0x3A21',
+    'dxgmms2.sys+0x4B19',
+    'dxgmms2.sys+0x5C2A',
+    'dxgmms2.sys+0x6D3B',
+    'nvlddmkm.sys+0x12C4F',
+    'nvlddmkm.sys+0x1A88B',
+    'nvlddmkm.sys+0x2B99C',
+    'nvlddmkm.sys+0x3CAA D',
+    'nvlddmkm.sys+0x4DBBE',
+    'Wdf01000.sys+0x2F11',
+    'Wdf01000.sys+0x3A7C',
+    'Wdf01000.sys+0x4B8D',
+    'Wdf01000.sys+0x5C9E',
+    'CI.dll+0x5E2A',
+    'CI.dll+0x6F3B',
+    'CLASSPNP.SYS+0x1D4B',
+    'CLASSPNP.SYS+0x2E5C',
+    'storport.sys+0x2A11',
+    'storport.sys+0x3B7C',
+    'storport.sys+0x4C8D',
+    'storport.sys+0x5D9E',
+    'kdnic.sys+0x1A2F',
+    'kdnic.sys+0x2B3A',
+    'tcpip.sys+0x7C4A',
+    'tcpip.sys+0x8D5B',
+    'tcpip.sys+0x9E6C',
+    'tcpip.sys+0xAF7D',
+    'netio.sys+0x2B11',
+    'netio.sys+0x3C22',
+    'netio.sys+0x4D33',
+    'ndis.sys+0x4E2A',
+    'ndis.sys+0x5F3B',
+    'ndis.sys+0x6A4C',
+    'volmgr.sys+0x1C88',
+    'volmgr.sys+0x2D99',
+    'fvevol.sys+0x2D4B',
+    'fvevol.sys+0x3E5C',
+    'iorate.sys+0x1A2F',
+    'iorate.sys+0x2B3A',
+    'mup.sys+0x3C11',
+    'mup.sys+0x4D22',
+    'fileinfo.sys+0x2B7C',
+    'fileinfo.sys+0x3C8D',
+    'fltmgr.sys+0x4A2F',
+    'fltmgr.sys+0x5B3A',
+    'fltmgr.sys+0x6C4B',
+    'ntfs.sys+0x1D88',
+    'ntfs.sys+0x2E99',
+    'ntfs.sys+0x3FAA',
+    'volsnap.sys+0x2E4B',
+    'volsnap.sys+0x3F5C',
+    '',
+    'Collecting data for crash dump ...',
+    'Initializing disk for crash dump ...',
+    'Beginning dump of physical memory.',
+    'Dumping physical memory to disk: 5',
+    'Dumping physical memory to disk: 12',
+    'Dumping physical memory to disk: 20',
+    'Dumping physical memory to disk: 27',
+    'Dumping physical memory to disk: 34',
+    'Dumping physical memory to disk: 41',
+    'Dumping physical memory to disk: 48',
+    'Dumping physical memory to disk: 55',
+    'Dumping physical memory to disk: 62',
+    'Dumping physical memory to disk: 69',
+    'Dumping physical memory to disk: 76',
+    'Dumping physical memory to disk: 83',
+    'Dumping physical memory to disk: 90',
+    'Dumping physical memory to disk: 97',
+    'Dumping physical memory to disk: 100',
+    '',
+    'Physical memory dump complete.',
+    'Contact your system administrator or technical support group for further assistance.'
+  ];
+
+  function startBsod() {
+    bsodEl.classList.remove('hidden');
+    bsodCode.textContent = '';
+    bsodProg.textContent = '0%';
+
+    let i = 0;
+    (function dumpLine() {
+      if (i >= BSOD_LINES.length) {
+        bsodProg.textContent = '100%';
+        T(() => {
+          bsodEl.classList.add('hidden');
+          startIphoneBoot();
+        }, 900);
+        return;
+      }
+      bsodCode.textContent += BSOD_LINES[i] + '\n';
+      bsodCode.scrollTop = bsodCode.scrollHeight;
+      i++;
+      bsodProg.textContent = Math.min(100, Math.round((i / BSOD_LINES.length) * 100)) + '%';
+      T(dumpLine, 45 + Math.random() * 45);
+    })();
+  }
+
+  /* ---------- ЗАГРУЗКА iPHONE ---------- */
+  function startIphoneBoot() {
+    iphoneEl.classList.remove('hidden');
+    iphoneFill.style.width = '0%';
+    playBeep(660, 0.18, 0.04);
+
+    let p = 0;
+    (function step() {
+      if (p >= 100) {
+        T(() => {
+          iphoneEl.classList.add('hidden');
+          startIcloud();
+        }, 550);
+        return;
+      }
+      p += 2 + Math.random() * 3;
+      if (p > 100) p = 100;
+      iphoneFill.style.width = p + '%';
+      T(step, 80 + Math.random() * 60);
+    })();
+  }
+
+  /* ---------- iCLOUD: УСТРОЙСТВО НЕДОСТУПНО ---------- */
+  function startIcloud() {
+    icloudEl.classList.remove('hidden');
+    icloudErr.textContent = '';
+    icloudPass.value = '';
+    setTimeout(() => icloudPass.focus(), 150);
+  }
+
+  /* ---------- выход по Esc ---------- */
+  function stopPrank() {
+    clearAll();
+    prankActive = false;
+    [bsodEl, iphoneEl, icloudEl].forEach(el => el.classList.add('hidden'));
+    revealEl.classList.remove('hidden');
+  }
+
+  function resetAll() {
+    clearAll();
+    prankActive = false;
+    revealEl.classList.add('hidden');
+    [bsodEl, iphoneEl, icloudEl].forEach(el => el.classList.add('hidden'));
+    loginEl.classList.remove('hidden', 'flicker');
+    nextBtn.disabled = false;
+    phoneEl.value = '';
+    phoneRow.classList.remove('error');
+    icloudErr.textContent = '';
+    icloudPass.value = '';
+    iphoneFill.style.width = '0%';
+    phoneEl.focus();
+  }
+
+  /* ---------- события ---------- */
+  nextBtn.addEventListener('click', startPrank);
+  phoneEl.addEventListener('keydown', e => { if (e.key === 'Enter') startPrank(); });
+  phoneEl.addEventListener('input', () => phoneRow.classList.remove('error'));
+
+  icloudForm.addEventListener('submit', e => {
+    e.preventDefault();
+    if (!icloudPass.value.trim()) {
+      icloudPass.focus();
+      return;
+    }
+    icloudErr.textContent = 'Неверный пароль Apple ID. Попробуйте снова.';
+    icloudPass.value = '';
+    icloudPass.classList.add('shake');
+    setTimeout(() => icloudPass.classList.remove('shake'), 400);
+    playBeep(300, 0.18, 0.06);
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && prankActive) stopPrank();
+  });
+
+  document.getElementById('again').addEventListener('click', resetAll);
+
+  phoneEl.focus();
+})();
+    </script>
+</body>
+</html>
